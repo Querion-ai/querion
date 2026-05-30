@@ -1,0 +1,14 @@
+# Never commit secrets or local artifacts
+test_keys.json
+*.key
+.env
+.env.*
+.logs/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.next/
+dist/
+build/
