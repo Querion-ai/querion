@@ -1,334 +1,210 @@
-# Querion — The Science of Querying AI
+<h1 align="center">Querion</h1>
 
-**Querion** is a modular AI development infrastructure platform. It optimizes, secures, routes, and governs AI prompts across the entire LLM lifecycle. The platform is delivered as **five independently-sellable products**, built on **one shared foundation library**, and surfaced through **one developer-tooling suite** — seven repositories in total, living side by side in this workspace.
+<p align="center">
+  <strong>The Science of Querying AI</strong><br/>
+  A modular AI development infrastructure platform — optimize, secure, route, and govern AI prompts across the entire LLM lifecycle.
+</p>
 
-> **Positioning:** Querion is not an AI model. It is infrastructure that makes *every* AI tool work better — improving prompt quality, cutting token waste, blocking prompt-injection attacks, and giving enterprises governance and EU AI Act compliance.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python"/>
+  <img src="https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/SQLAlchemy-2.x_async-D71F00" alt="SQLAlchemy"/>
+  <img src="https://img.shields.io/badge/Next.js-App_Router-000000?logo=nextdotjs&logoColor=white" alt="Next.js"/>
+  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL"/>
+  <img src="https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white" alt="Redis"/>
+  <img src="https://img.shields.io/badge/LiteLLM-gateway-FFD21E" alt="LiteLLM"/>
+  <img src="https://img.shields.io/badge/MCP-server-7C3AED" alt="MCP"/>
+</p>
 
----
-
-## Table of Contents
-
-1. [What Querion Does](#what-querion-does)
-2. [The Seven Repositories](#the-seven-repositories)
-3. [How the Pieces Fit Together](#how-the-pieces-fit-together)
-4. [Technology Stack](#technology-stack)
-5. [Repository Map & Ports](#repository-map--ports)
-6. [Quick Start — Run the Whole Platform Locally](#quick-start--run-the-whole-platform-locally)
-7. [Authentication & API Keys](#authentication--api-keys)
-8. [Subscription Tiers](#subscription-tiers)
-9. [Inter-Service Communication](#inter-service-communication)
-10. [Database & Migrations](#database--migrations)
-11. [Repository Documentation Index](#repository-documentation-index)
-12. [Platform Documentation](#platform-documentation)
-13. [Guiding Principles](#guiding-principles)
-14. [Project Status](#project-status)
+<p align="center">
+  <code>~67,000 lines</code> · <code>7 repositories</code> · <code>5 products</code> · <code>59 API endpoints</code> · <code>23 database tables</code> · <code>built solo</code>
+</p>
 
 ---
 
-## What Querion Does
+## What is Querion?
 
-Querion sits at the intersection of three industry-wide problems:
+Querion is a **production-grade platform** I designed and built that sits between developers and large language models, making every AI interaction better, cheaper, safer, and compliant. It is delivered as **five independently-sellable products** sharing **one foundation library**, reached through **one developer-tooling suite** — seven repositories engineered to work as one system.
 
-| Problem | Querion's Answer |
-|---------|------------------|
-| **Poor prompt quality** — most users leave AI capability on the table | Analyze, score (0–100), and rewrite prompts using proven frameworks (Chain-of-Thought, Few-Shot, Role-Task-Format, …) |
-| **Token waste** — a large share of tokens in typical AI sessions are redundant | Semantic compression, cost estimation across providers, and cost-optimized model routing |
-| **Security & compliance gaps** — prompt injection is the #1 LLM risk; EU AI Act enforcement begins August 2026 | Injection/jailbreak detection, PII & secret leakage scanning, governance policies, and EU AI Act compliance reporting |
+It targets three real, expensive problems in the AI industry:
 
-Each capability is owned by a dedicated product, and all of them share a single authentication, billing, rate-limiting, and database layer.
+| Problem | What Querion does about it |
+|---------|---------------------------|
+| 🎯 **Prompt quality** — most users leave model capability on the table | Scores prompts 0–100 on a 5-dimension rubric and rewrites them using proven frameworks (Chain-of-Thought, Few-Shot, Role-Task-Format) |
+| 💸 **Token waste** — a large share of tokens in typical sessions are redundant | Semantic compression, multi-provider cost estimation, and cost-optimized model routing |
+| 🛡️ **Security & compliance** — prompt injection is the #1 LLM risk; EU AI Act enforcement begins Aug 2026 | Injection/jailbreak detection, PII & secret-leakage scanning, governance policies, and EU AI Act compliance reporting |
 
----
-
-## The Seven Repositories
-
-### Foundation
-
-**`querion-core`** — The shared Python library every backend depends on. It is **not** a runnable service and exposes **no HTTP endpoints**. It provides authentication (API keys + Clerk JWT), the database layer (SQLAlchemy + the single Alembic migration chain for the *whole* platform), billing (Lemon Squeezy), rate limiting (Redis sliding window), feature gates per subscription tier, observability (Sentry / PostHog / OpenTelemetry), and the shared Pydantic schemas used across services. Products consume it as a pip package; products never import from each other.
-
-### Products
-
-**`querion-optimize`** *(port 8001)* — The core revenue product. Prompt analysis & scoring, rule-based and LLM-powered optimization, semantic compression, cost intelligence, prompt versioning, A/B testing, and **Session & Context Intelligence** (multi-turn awareness — the competitive moat). FastAPI backend + Next.js frontend.
-
-**`querion-secure`** *(port 8002)* — Prompt-security scanning. Detects prompt-injection and jailbreak attempts (pattern matching hardened against homoglyph and zero-width bypasses) and scans for data leakage — PII, API keys, secrets — with partial redaction. FastAPI backend.
-
-**`querion-gateway`** *(port 8003)* — A multi-provider AI gateway built on **LiteLLM as a library** (not a subprocess). Exposes an OpenAI-compatible chat-completions endpoint that automatically runs prompts through optimization and security scanning before forwarding them to the chosen provider. Provider API keys are stored AES-256-GCM encrypted; circuit breakers provide graceful degradation. FastAPI backend.
-
-**`querion-govern`** *(port 8004)* — Enterprise governance and compliance. Governance policies (banned patterns, minimum quality score, model restrictions, cost limits), role-based access control, append-only audit logs, cost attribution / chargeback, and **EU AI Act** risk classification + Article 13 transparency reports. FastAPI backend.
-
-**`querion-academy`** *(port 8005)* — Gamified prompt-engineering education. 45 hands-on challenges across five skill levels, graded live by the optimize service, with XP, level progression, streaks, badges, and a leaderboard. FastAPI backend + Next.js frontend.
-
-### Developer Tooling
-
-**`querion-devtools`** — No backend service of its own; a suite of clients that talk to the product REST APIs. Includes the **CLI** (`querion`), the **MCP server** (8 tools for Claude Code / Cursor / Windsurf — the primary distribution channel), a **browser extension** (overlay on ChatGPT / Claude / Gemini / Perplexity), a **desktop assistant** (system-wide hotkey + floating optimizer popup), and IDE integration templates.
+> **This is not a wrapper around an AI model.** It is the infrastructure layer — auth, billing, rate limiting, multi-tenant governance, a multi-provider gateway, and developer tooling — that makes AI products work in the real world.
 
 ---
 
-## How the Pieces Fit Together
+## The Five Products
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🧠 Optimize
+Prompt analysis & scoring, rule-based and LLM-powered optimization, semantic compression, cost intelligence, prompt versioning, A/B testing, and **session intelligence** (multi-turn context awareness).
+<br/><sub>FastAPI · Next.js · tiktoken · ONNX</sub>
+
+</td>
+<td width="50%" valign="top">
+
+### 🛡️ Secure
+Prompt-injection & jailbreak detection (hardened against homoglyph / zero-width evasion) plus PII and secret-leakage scanning with smart redaction.
+<br/><sub>FastAPI · Unicode normalization · entropy analysis</sub>
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🚦 Gateway
+A multi-provider AI gateway built on **LiteLLM as a library**, with automatic optimization + security on every request, AES-256 encrypted provider keys, and circuit-breaker resilience.
+<br/><sub>FastAPI · LiteLLM · AES-256-GCM</sub>
+
+</td>
+<td width="50%" valign="top">
+
+### 🏛️ Govern
+Enterprise governance — policies, role-based access control, append-only audit, cost attribution & chargeback, and **EU AI Act** risk classification + Article 13 reports.
+<br/><sub>FastAPI · RBAC · compliance reporting</sub>
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### 🎓 Academy
+Gamified prompt-engineering education — 45 hands-on challenges across five skill levels, graded live by the Optimize service, with XP, levels, streaks, badges, and a leaderboard.
+<br/><sub>FastAPI · Next.js · YAML-driven content</sub>
+
+</td>
+</tr>
+</table>
+
+### 🧰 Plus a full developer-tooling suite
+
+A **CLI**, an **MCP server** (8 tools for Claude Code / Cursor / Windsurf — the primary distribution channel), a **browser extension** (overlay on ChatGPT / Claude / Gemini / Perplexity), and **two desktop assistants** (Electron + native Python/PyQt6) that bring real-time, Grammarly-style prompt optimization to any text field on the desktop.
+
+---
+
+## Architecture
+
+A clean, layered, multi-service architecture with one strict rule: **products never import from each other — they share exactly one foundation library.**
 
 ```
-                          USER SURFACES
-   Claude Code / Cursor / Windsurf (MCP)   •   Terminal (CLI)
-   Browser extension   •   Desktop assistant   •   Web apps
+                         USER SURFACES
+   Claude Code · Cursor · Windsurf (MCP)   •   Terminal (CLI)
+   Browser extension   •   Desktop assistants   •   Web apps
                               │
                               ▼
-                       querion-devtools
-              CLI │ MCP server │ Extension │ Desktop
-                              │  (all via REST API)
+                       Developer Tooling
+              CLI · MCP server · Extension · Desktop
+                              │  (all via REST)
                               ▼
    ┌───────────────────── PRODUCT LAYER ──────────────────────┐
-   │  optimize   secure   gateway   govern   academy          │
+   │  Optimize   Secure   Gateway   Govern   Academy           │
+   │  (each: independent FastAPI service, own ORM models)      │
    └──────────────────────────┬───────────────────────────────┘
-                              │  (import as pip package)
+                              │  import as a versioned package
                               ▼
-   ┌──────────────────── querion-core ────────────────────────┐
-   │  Auth │ DB/ORM │ Rate limiting │ Billing │ Observability  │
+   ┌──────────────────── Foundation (querion-core) ───────────┐
+   │  Auth · DB/ORM · Rate limiting · Billing · Feature gates  │
+   │  Observability · Shared schemas · Single migration chain  │
    └──────────────────────────┬───────────────────────────────┘
                   ┌────────────┴────────────┐
                   ▼                         ▼
           PostgreSQL (shared)          Redis (cache)
 ```
 
-**Cross-product calls** flow only in well-defined directions:
-
-- **gateway → optimize** and **gateway → secure** (pre-request optimization and security scan before forwarding to an LLM provider)
-- **academy → optimize** (live challenge grading)
-- **govern → shared DB** (reads usage & audit data written by core for cost attribution)
-
-These calls use service-to-service `qr_svc_*` keys, never user keys.
+**Cross-service calls** flow only in defined directions, each with graceful degradation: the **Gateway** calls Optimize and Secure before forwarding to a provider; **Academy** calls Optimize to grade challenges; **Govern** reads shared usage data for cost attribution. All inter-service calls use scoped service keys, request-ID propagation, and a circuit breaker.
 
 ---
 
-## Technology Stack
+## Engineering Decisions That Show Depth
 
-| Layer | Technology |
-|-------|-----------|
-| Backend | Python 3.12 · FastAPI · SQLAlchemy 2.x (async) · Pydantic v2 · Alembic |
-| Frontend | Next.js (App Router) · Tailwind CSS · shadcn/ui |
-| Database | PostgreSQL 15+ (Supabase-hosted in production) via `asyncpg` |
-| Cache | Redis 7+ (rate limiting, sessions, semantic cache) |
-| Auth | Clerk (JWT) + Querion API keys (bcrypt-hashed, cost 12) |
-| Payments | Lemon Squeezy |
-| Gateway | LiteLLM (imported as a library) |
-| MCP server | TypeScript / Node.js (`@querion/mcp-server`) |
-| CLI | Python · Typer · Rich (`querion-cli`) |
-| Desktop assistant | Electron (TypeScript) + a Python alternative |
-| Browser extension | TypeScript / WXT |
-| Observability | Sentry · PostHog · OpenTelemetry |
+These are the trade-offs I reasoned through and committed to — the kind of decisions that separate a toy project from real infrastructure:
 
-> **Supabase is a PostgreSQL host only.** All database access goes through SQLAlchemy against a `DATABASE_URL`. The Supabase client SDK is never used — swapping database hosts is a one-line connection-string change.
+| Decision | Why |
+|----------|-----|
+| **One shared library as the only coupling point** | Products stay independently deployable while never duplicating auth, billing, or rate limiting. A clean dependency graph with a single direction of import. |
+| **Single shared PostgreSQL with one Alembic migration chain** | Governance cost-attribution must read usage written by every product — impractical across separate databases. One migration chain (imported model metadata from all products) keeps the schema consistent. |
+| **LiteLLM imported as a library, not run as a subprocess** | Removes a network hop and a second service to operate, and gives fine-grained control over the pre-request optimization/security intercept. |
+| **Database-agnostic ORM (no vendor SDK)** | All data access goes through SQLAlchemy against a connection string — swapping the database host is a one-line change, not a rewrite. |
+| **MCP server as the primary distribution channel** | Meets developers where they already are (Claude Code, Cursor, Windsurf) instead of forcing a new UI. |
+| **Defense-in-depth security** | API keys bcrypt-hashed; provider keys AES-256-GCM encrypted; audit logs append-only and immutable; injection detection normalizes Unicode to defeat evasion. |
+| **Graceful degradation everywhere** | Circuit breakers and configurable fallbacks mean one slow dependency never takes down a request path. |
 
 ---
 
-## Repository Map & Ports
+## Tech Stack
 
-| Repository | Type | Package | Port | Has Frontend |
-|-----------|------|---------|------|:---:|
-| `querion-core` | Shared library | `querion_core` | — | — |
-| `querion-optimize` | Product (FastAPI) | `querion_optimize` | **8001** | ✅ Next.js |
-| `querion-secure` | Product (FastAPI) | `querion_secure` | **8002** | — |
-| `querion-gateway` | Product (FastAPI) | `querion_gateway` | **8003** | — |
-| `querion-govern` | Product (FastAPI) | `govern_api` | **8004** | — |
-| `querion-academy` | Product (FastAPI) | `academy_api` | **8005** | ✅ Next.js |
-| `querion-devtools` | Tooling suite | — | — | — |
-
-Every backend exposes interactive API docs at `http://localhost:<port>/docs` (Swagger UI) and `/redoc` when running.
+**Backend** — Python 3.12 · FastAPI · SQLAlchemy 2.x (async) · Pydantic v2 · Alembic · asyncpg · Uvicorn
+**Frontend** — Next.js (App Router) · React · TypeScript · Tailwind CSS · shadcn/ui · Monaco Editor
+**Data** — PostgreSQL 15 · Redis 7
+**AI / ML** — LiteLLM (multi-provider gateway) · tiktoken (tokenization) · ONNX Runtime (intent classification)
+**Auth & Billing** — Clerk (JWT) · custom API-key system · Lemon Squeezy
+**Developer tools** — Model Context Protocol (TypeScript) · Typer + Rich (CLI) · WXT (browser extension) · Electron · PyQt6
+**Observability** — Sentry · PostHog · OpenTelemetry
+**Infra** — Docker · Docker Compose · GitHub Actions
 
 ---
 
-## Quick Start — Run the Whole Platform Locally
+## Skills Demonstrated
 
-### Prerequisites
+This project is, deliberately, a broad demonstration of full-stack and platform engineering:
 
-- **Python 3.12+**
-- **Node.js 20+** (for the MCP server, frontends, browser extension, desktop app)
-- **Docker** (for PostgreSQL + Redis)
-
-### 1 — Start infrastructure
-
-PostgreSQL and Redis are defined in the root `docker-compose.yml`. PostgreSQL is published on host port **5433** (mapped to the container's 5432); Redis on **6379**.
-
-```bash
-docker compose up -d postgres redis
-```
-
-### 2 — Create a Python environment and install the backends
-
-All backends share one virtual environment for local development. Install `querion-core` first (editable), then each product (editable).
-
-```bash
-python -m venv querion-core/venv
-# Activate it (Windows PowerShell): querion-core\venv\Scripts\Activate.ps1
-#                       (bash):      source querion-core/venv/Scripts/activate
-
-pip install -e ./querion-core
-pip install -e ./querion-optimize/backend
-pip install -e ./querion-secure/backend
-pip install -e ./querion-gateway/backend
-pip install -e ./querion-govern/backend
-pip install -e ./querion-academy/backend
-```
-
-> **Important:** if you ever reinstall a product package, reinstall `querion-core` editable again afterward — otherwise pip may pull a published copy that shadows your local source.
-
-### 3 — Run database migrations
-
-The Alembic chain for **every** product lives in `querion-core`. Run it once against the shared database:
-
-```bash
-cd querion-core
-DATABASE_URL="postgresql+asyncpg://postgres:postgres@localhost:5433/querion" alembic upgrade head
-```
-
-This creates all 23 tables across the platform (users, api_keys, usage_events, audit_logs, prompts, sessions, gateway data, governance, academy, …).
-
-### 4 — Configure environment
-
-Each backend reads a `.env` file. Copy each `.env.example` and fill in values. For local development the essential variables are:
-
-```bash
-DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5433/querion
-REDIS_URL=redis://localhost:6379/0
-DEBUG=true
-DEV_MODE=true   # optimize only — bypasses auth for quick local testing
-```
-
-The gateway additionally needs `GATEWAY_MASTER_KEY` (a 32-byte URL-safe base64 string used to encrypt stored provider keys) and the URLs of the optimize/secure services. See each repo's README for its full variable list.
-
-### 5 — Launch the backends
-
-Each backend is a FastAPI app factory launched with Uvicorn. From each backend directory:
-
-```bash
-# optimize (8001)
-uvicorn querion_optimize.main:create_app --factory --port 8001
-# secure (8002)
-uvicorn querion_secure.main:create_app --factory --port 8002
-# gateway (8003)
-uvicorn querion_gateway.main:create_app --factory --port 8003
-# govern (8004)
-uvicorn govern_api.main:create_app --factory --port 8004
-# academy (8005)
-uvicorn academy_api.main:create_app --factory --port 8005
-```
-
-Confirm each is healthy:
-
-```bash
-curl http://localhost:8001/v1/health   # → {"status":"ok","service":"querion-optimize",...}
-```
-
-### 6 — Try it
-
-```bash
-curl -X POST http://localhost:8001/v1/analyze \
-  -H "X-API-Key: <your-test-key>" \
-  -H "Content-Type: application/json" \
-  -d '{"prompt":"tell me about AI"}'
-# → {"score":35,"breakdown":{...},"gaps":[...],"frameworks":[...]}
-```
-
-For the developer tools (CLI, MCP server, desktop assistant), see the **[querion-devtools](https://github.com/Querion-ai/querion-devtools)** repository.
+- **System design** — a multi-service platform with clear boundaries, a shared foundation, and a sane dependency graph.
+- **Backend at scale** — async Python, 59 REST endpoints, 23 relational tables, cursor pagination, partitioned usage events, a single coordinated migration chain.
+- **AI engineering** — prompt scoring rubrics, framework detection, semantic compression, intent classification, and a multi-provider LLM gateway with cost-aware routing.
+- **Security engineering** — bcrypt key hashing, AES-256-GCM encryption, injection detection with Unicode-normalization evasion defense, PII/secret redaction, immutable audit logs.
+- **Multi-tenancy & enterprise** — subscription tiers, feature gates, per-tier rate limiting, RBAC, and EU AI Act compliance reporting.
+- **Frontend** — Next.js App Router apps with a Monaco-based prompt workbench, dashboards, and a gamified learning UI.
+- **Developer experience** — an MCP server, a polished CLI, a browser extension, and native desktop assistants.
+- **Quality** — 42 test files (~5,900 lines), plus a 1,000-line cross-service integration suite that exercises the whole platform end-to-end.
 
 ---
 
-## Authentication & API Keys
+## By the Numbers
 
-Every product endpoint authenticates via the shared `querion-core` auth layer, which accepts either:
-
-1. An **`X-API-Key`** header containing a Querion API key, or
-2. An **`Authorization: Bearer <jwt>`** header containing a Clerk JWT.
-
-API keys are bcrypt-hashed before storage (only a short plaintext prefix is kept for identification). Three key formats exist:
-
-| Prefix | Purpose |
-|--------|---------|
-| `qr_live_*` | Production user keys |
-| `qr_test_*` | Test user keys |
-| `qr_svc_*` | Service-to-service keys (internal calls only — never exposed to users) |
-
-Keys can carry an expiration and can be revoked; the auth layer rejects expired and revoked keys.
-
----
-
-## Subscription Tiers
-
-Feature access and limits are enforced centrally by `querion-core`'s feature gates. The four tiers:
-
-| Capability | Free | Pro | Team | Enterprise |
-|-----------|:---:|:---:|:---:|:---:|
-| Requests / minute | 10 | 60 | 120 | 600 |
-| Rule-based optimize & analyze | ✅ | ✅ | ✅ | ✅ |
-| Security scan | ✅ | ✅ | ✅ | ✅ |
-| Batch optimization | — | ✅ | ✅ | ✅ |
-| Deep (LLM) optimization | — | ✅ | ✅ | ✅ |
-| Session intelligence | — | ✅ | ✅ | ✅ |
-| Gateway access | — | ✅ | ✅ | ✅ |
-| Governance & compliance | — | — | — | ✅ |
-
----
-
-## Inter-Service Communication
-
-Cross-product calls use `querion-core`'s internal HTTP client with `qr_svc_*` keys, request-ID propagation, and a circuit breaker. Each caller degrades gracefully when a dependency is unavailable:
-
-| Caller | Dependency | If dependency is down |
-|--------|-----------|----------------------|
-| gateway | optimize | Forward the original (unoptimized) prompt |
-| gateway | secure | Configurable: `permissive` (allow) or `strict` (block) |
-| gateway | LLM provider | LiteLLM fails over to the next provider in the chain |
-| academy | optimize | Return an error — never auto-pass a challenge |
-
----
-
-## Database & Migrations
-
-All products share **one** PostgreSQL database. This is deliberate: governance cost-attribution must read usage data written by every product, which is only practical in a shared database.
-
-- **Migrations live only in** `querion-core/src/querion_core/db/migrations/versions/`.
-- The Alembic environment imports ORM models from *all* products, so one chain manages the whole schema.
-- A product adds its ORM models in its own repo **and** the matching migration file in `querion-core`, in the same change.
-
-Never create migration files inside a product repo.
+| | |
+|---|---|
+| **~67,000** lines of code | **7** Git repositories |
+| **5** independent products | **293** source files |
+| **59** REST API endpoints | **23** database tables |
+| **10** database migrations | **8** MCP tools |
+| **45** education challenges | **4** subscription tiers |
+| **42** test files · ~5,900 test LOC | **1** developer (design + build) |
 
 ---
 
 ## Repositories
 
-The platform's source lives in the [**Querion-ai**](https://github.com/Querion-ai) GitHub organization. The product repositories are **private**; each contains its own README and internal API documentation.
+The platform's source lives in the [**Querion-ai**](https://github.com/Querion-ai) organization. The product repositories are **private**; each contains its own detailed README and internal API documentation.
 
 | Repository | Role |
 |-----------|------|
-| [querion-core](https://github.com/Querion-ai/querion-core) | Shared foundation library (auth, DB, billing, rate limiting) |
-| [querion-optimize](https://github.com/Querion-ai/querion-optimize) | Prompt analysis & optimization + session intelligence |
-| [querion-secure](https://github.com/Querion-ai/querion-secure) | Injection detection & data-leakage scanning |
-| [querion-gateway](https://github.com/Querion-ai/querion-gateway) | Multi-provider AI gateway (LiteLLM) |
-| [querion-govern](https://github.com/Querion-ai/querion-govern) | Governance, RBAC, audit & EU AI Act compliance |
-| [querion-academy](https://github.com/Querion-ai/querion-academy) | Gamified prompt-engineering education |
-| [querion-devtools](https://github.com/Querion-ai/querion-devtools) | CLI, MCP server, browser extension & desktop assistants |
-
-> **Requesting access:** the product repositories are private. To request access or discuss the platform, reach out via **[deeprohit.netlify.app](https://deeprohit.netlify.app)**.
+| `querion-core` | Shared foundation — auth, DB, billing, rate limiting, observability |
+| `querion-optimize` | Prompt analysis & optimization + session intelligence |
+| `querion-secure` | Injection detection & data-leakage scanning |
+| `querion-gateway` | Multi-provider AI gateway (LiteLLM) |
+| `querion-govern` | Governance, RBAC, audit & EU AI Act compliance |
+| `querion-academy` | Gamified prompt-engineering education |
+| `querion-devtools` | CLI, MCP server, browser extension & desktop assistants |
 
 ---
 
-## Guiding Principles
+## Let's Talk
 
-1. **`querion-core` is the only shared boundary.** Products never import from each other.
-2. **Supabase is a PostgreSQL host only.** All DB access is via SQLAlchemy + `DATABASE_URL`; the Supabase client SDK is never used.
-3. **Alembic migrations live only in `querion-core`.**
-4. **LiteLLM is a library**, imported into the gateway — not run as a separate process.
-5. **The MCP server is the primary distribution channel** and must stay functional.
-6. **Each product is independently deployable** — one FastAPI service (and optionally one Next.js app) per product.
+I designed and built Querion end-to-end — architecture, all five backends, the shared library, two frontends, the developer tooling, and the desktop apps.
 
----
+**If you're a recruiter, collaborator, or just curious** — I'm happy to walk through the architecture, demo the products, or grant access to the private repositories.
 
-## Project Status
-
-All four planned build phases are complete: the foundation, the optimize product and developer tools, the gateway, deep optimization, governance, academy, and the enterprise/compliance layer. Every backend runs, the full database schema is migrated, the CLI and MCP server are built, and the desktop assistant delivers real-time prompt optimization.
+### 👉 [**deeprohit.netlify.app**](https://deeprohit.netlify.app)
 
 ---
 
-## Access & Contact
-
-The product repositories under [Querion-ai](https://github.com/Querion-ai) are private. For access, collaboration, or questions, get in touch via **[deeprohit.netlify.app](https://deeprohit.netlify.app)**.
-
-> **License:** Proprietary & Confidential.
+<p align="center"><sub>Querion — modular AI development infrastructure. Built as a demonstration of full-stack platform engineering.</sub></p>
